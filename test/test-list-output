@@ -21,7 +21,7 @@
 # by the Unix LHA tool exactly.
 #
 
-. test_common.sh
+. ./test_common.sh
 
 check_output() {
 	local expected=$1

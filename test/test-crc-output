@@ -23,7 +23,7 @@
 
 set -eu
 
-. test_common.sh
+. ./test_common.sh
 
 test_archive() {
 	local archive=$1

@@ -20,7 +20,7 @@
 # Check the "dry run" output is as expected.
 #
 
-. test_common.sh
+. ./test_common.sh
 
 
 test_dry_run() {

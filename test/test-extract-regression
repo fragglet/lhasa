@@ -21,7 +21,7 @@
 # This script contains regression tests.
 #
 
-. test_extract.sh
+. ./test_extract.sh
 
 test_archive regression/abspath.lzh         "tmp/absolute_path.txt"
 test_archive regression/unixsep.lzh         "subdir/subdir2/hello.txt"
