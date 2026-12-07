@@ -296,6 +296,34 @@ static void test_progress_feedback(void)
 	}
 }
 
+static void test_huge_stream_length(void)
+{
+	DecompressState state;
+	ProgressState progress;
+	LHADecoder *decoder;
+	uint8_t data[1];
+
+	// A crafted archive can declare a very large uncompressed length.
+	// lha_decoder_monitor() used to double the block size until it
+	// overflowed to zero, then loop forever.
+
+	data[0] = 0;
+	state.data = data;
+	state.data_len = 0;
+	state.pos = 0;
+
+	decoder = lha_decoder_new(lha_decoder_for_name("-lh0-"),
+	                          read_compressed_data, &state,
+	                          ((uint64_t) 1 << 48) + 131072);
+	assert(decoder != NULL);
+
+	progress.calls = 0;
+	lha_decoder_monitor(decoder, progress_callback, &progress);
+	assert(progress.calls == 1);
+
+	lha_decoder_free(decoder);
+}
+
 static void test_invalid_type(void)
 {
 	assert(lha_decoder_for_name("-lzx-") == NULL);
@@ -309,6 +337,7 @@ int main(int argc, char *argv[])
 	test_decompress();
 	test_decompress_truncated();
 	test_progress_feedback();
+	test_huge_stream_length();
 	test_invalid_type();
 
 	return 0;

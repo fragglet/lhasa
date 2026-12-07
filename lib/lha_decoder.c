@@ -153,8 +153,11 @@ static void check_progress_callback(LHADecoder *decoder)
 {
 	unsigned int block;
 
-	block = (decoder->stream_pos + decoder->block_size - 1)
-	      / decoder->block_size;
+	block = decoder->stream_pos / decoder->block_size;
+
+	if (decoder->stream_pos % decoder->block_size != 0) {
+		++block;
+	}
 
 	// If the stream has advanced by another block, invoke the callback
 	// function. Invoke it multiple times if it has advanced by
@@ -172,6 +175,8 @@ void lha_decoder_monitor(LHADecoder *decoder,
                          LHADecoderProgressCallback callback,
                          void *callback_data)
 {
+	uint64_t total_blocks;
+
 	decoder->progress_callback = callback;
 	decoder->progress_callback_data = callback_data;
 
@@ -186,12 +191,31 @@ void lha_decoder_monitor(LHADecoder *decoder,
 	//   without needing an ABI change for the callback interface.
 	decoder->block_size = decoder->dtype->block_size;
 	while (decoder->stream_length / (128 * 1024) > decoder->block_size) {
+
+		// Avoid shifting the block size past the point where it
+		// overflows, which would make the loop run forever (and
+		// divide by zero): clamp to the largest possible value.
+
+		if (decoder->block_size > UINT_MAX / 2) {
+			decoder->block_size = UINT_MAX;
+			break;
+		}
+
 		decoder->block_size <<= 1;
 	}
 
-	decoder->total_blocks
-	  = (decoder->stream_length + decoder->block_size - 1)
-	  / decoder->block_size;
+	// Round up to get the total number of blocks, being careful not to
+	// overflow; clamp to the range of the unsigned int used by the
+	// progress callback.
+
+	total_blocks = decoder->stream_length / decoder->block_size;
+
+	if (decoder->stream_length % decoder->block_size != 0) {
+		++total_blocks;
+	}
+
+	decoder->total_blocks = total_blocks > UINT_MAX
+	                      ? UINT_MAX : (unsigned int) total_blocks;
 
 	check_progress_callback(decoder);
 }
