@@ -48,3 +48,10 @@ dotdot.lzh          - Archive containing paths with '..'. This could be used
 
 evil_pm2.lzh        - Archive that previously triggered an array overflow in
                       the -pm2- decoder, reported in GHSA-j2m3-h278-rrg9.
+
+pm2_zero_codes.lzh  - Archive containing a -pm2- stream whose code tree has zero
+                      codes. This made the decoder compute a single-code value
+                      of -1, which after masking became 127, causing an
+                      out-of-bounds read of the copy_decode[] table. This is a
+                      variant of the bug fixed for GHSA-j2m3-h278-rrg9 that the
+                      original fix did not cover.
