@@ -189,7 +189,13 @@ static int read_code_tree(LHAPM2Decoder *decoder)
 	// copy_decode table (GHSA-j2m3-h278-rrg9). We prevent this by
 	// checking there are no more than 29 codes (the 28/29
 	// difference here is not an error; 0-28 is 29 codes).
-	if (num_codes > 29) {
+
+	// A tree with zero codes is also invalid: the "single code"
+	// path below would compute an index of num_codes - 1 = -1,
+	// which becomes a leaf value of 127 once the leaf flag is
+	// masked off. That value is treated as a history copy and
+	// indexes far beyond the end of the copy_decode table.
+	if (num_codes < 1 || num_codes > 29) {
 		return 0;
 	}
 

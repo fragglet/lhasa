@@ -296,6 +296,7 @@ test_archive regression/abspath.lzh
 test_archive regression/badterm.lzh
 test_archive regression/empty_fn.lzh
 SUCCESS_EXPECTED=false test_archive regression/evil_pm2.lzh
+SUCCESS_EXPECTED=false test_archive regression/pm2_zero_codes.lzh
 SUCCESS_EXPECTED=false test_archive regression/truncated.lzh
 
 test_archive generated/lzs/lzs.lzs
