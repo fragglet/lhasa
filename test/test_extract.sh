@@ -20,7 +20,7 @@
 # Base functions for extract tests
 #
 
-. test_common.sh
+. ./test_common.sh
 
 run_sandbox="$wd/extract1"
 w_sandbox="$wd/extract2"

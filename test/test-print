@@ -20,7 +20,7 @@
 # Test script that tests the print functionality functionality.
 #
 
-. test_common.sh
+. ./test_common.sh
 
 # Run the program under test, comparing the output to the contents
 # of the specified file.
